@@ -26,8 +26,6 @@ enum _NotificationFilter { all, newReleases, subscription, unread }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   _NotificationFilter _filter = _NotificationFilter.all;
-  bool _isSendingTest = false;
-  int _testMovieIndex = 0;
 
   IconData _categoryIcon(NotificationCategory category) {
     switch (category) {
@@ -212,70 +210,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           setState(() => _filter = _NotificationFilter.unread),
                     ),
                   ],
-                ),
-              ),
-
-              // Test Phone Drawer Notification Button Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pagePadding,
-                  4,
-                  AppSpacing.pagePadding,
-                  6,
-                ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    border: Border.all(
-                      color: AppColors.primaryAccent.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.notifications_active_rounded,
-                        size: 18,
-                        color: AppColors.primaryAccent,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Preview a live new-movie alert in your phone drawer',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        key: const Key('test_phone_notification_btn'),
-                        onPressed:
-                            _isSendingTest ? null : _sendTestPhoneNotification,
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(0, 30),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        child: Text(
-                          _isSendingTest ? 'Sending...' : 'Test Alert',
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
 

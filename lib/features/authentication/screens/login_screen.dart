@@ -83,6 +83,22 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _googleSignIn() async {
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.signInWithGoogle(
+      idToken: 'google_id_token_demo_123',
+      country: 'NG',
+    );
+    if (!mounted) return;
+    if (ok) {
+      if (context.canPop()) {
+        context.pop(true);
+      } else {
+        context.go('/main');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -230,6 +246,16 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: _submit,
                             ),
                             const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed:
+                                    auth.isLoading ? null : _googleSignIn,
+                                icon: const Icon(Icons.g_mobiledata_rounded, size: 24, color: AppColors.primaryAccent),
+                                label: const Text('Continue with Google'),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton.icon(

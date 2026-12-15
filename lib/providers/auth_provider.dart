@@ -112,6 +112,34 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> signInWithGoogle({
+    required String idToken,
+    String country = 'NG',
+  }) async {
+    _setLoading(true);
+    try {
+      final user = await authService.signInWithGoogle(
+        idToken: idToken,
+        country: country,
+      );
+      _currentUser = user;
+      await storage.saveSession(
+        fullName: user.fullName,
+        phone: user.phoneNumber,
+        email: user.email,
+        countryName: user.countryName,
+        countryFlag: user.countryFlag,
+        bio: user.bio,
+      );
+      _setLoading(false);
+      return true;
+    } catch (_) {
+      _errorMessage = 'Google Authentication failed. Please try again.';
+      _setLoading(false);
+      return false;
+    }
+  }
+
   Future<bool> updateProfile({
     required String fullName,
     required String phoneNumber,

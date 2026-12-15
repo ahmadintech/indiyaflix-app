@@ -39,7 +39,7 @@ class ApiMovieRepository implements MovieRepository {
       if (cached != null && cached.isNotEmpty) {
         return cached;
       }
-      return MockMovieRepository.syncCatalog;
+      return const <Movie>[];
     }
   }
 

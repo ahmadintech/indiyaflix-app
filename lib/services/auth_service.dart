@@ -22,6 +22,11 @@ abstract class AuthService {
     required String password,
   });
 
+  Future<UserProfile> signInWithGoogle({
+    required String idToken,
+    String country = 'NG',
+  });
+
   Future<UserProfile> updateProfile(UserProfile updated);
 
   Future<UserProfile?> getMe();
@@ -67,6 +72,29 @@ class ApiAuthService implements AuthService {
 
     final user = UserProfile.fromJson(userData);
     return user;
+  }
+
+  @override
+  Future<UserProfile> signInWithGoogle({
+    required String idToken,
+    String country = 'NG',
+  }) async {
+    final response = await apiClient.post(
+      ApiConstants.googleAuth,
+      body: {'id_token': idToken, 'country': country},
+    );
+    final data = response['data'] as Map<String, dynamic>;
+
+    final token = data['token']?.toString() ?? data['access_token']?.toString() ?? '';
+    if (token.isNotEmpty) {
+      await storage.saveSanctumToken(token);
+    }
+
+    final userData = data['user'] is Map
+        ? Map<String, dynamic>.from(data['user'] as Map)
+        : data;
+
+    return UserProfile.fromJson(userData);
   }
 
   @override
@@ -202,6 +230,23 @@ class MockAuthService implements AuthService {
       email: email.trim().toLowerCase(),
       countryName: country.name,
       countryFlag: country.flag,
+      memberSince: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<UserProfile> signInWithGoogle({
+    required String idToken,
+    String country = 'NG',
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    return UserProfile(
+      id: 'usr_google_user',
+      fullName: 'Google User',
+      phoneNumber: '+2348030000000',
+      email: 'googleuser@example.com',
+      countryName: 'Nigeria',
+      countryFlag: '🇳🇬',
       memberSince: DateTime.now(),
     );
   }

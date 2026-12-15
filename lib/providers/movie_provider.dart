@@ -14,8 +14,6 @@ class MovieProvider extends ChangeNotifier {
     final cached = _storage?.getCachedCatalog();
     if (cached != null && cached.isNotEmpty) {
       _movies = cached;
-    } else {
-      _movies = MockMovieRepository.syncCatalog;
     }
     refreshCatalog();
   }

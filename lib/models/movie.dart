@@ -201,45 +201,96 @@ class Movie {
             .toList()
         : null;
 
+    final rawGenres = json['genres'] as List<dynamic>? ??
+        json['genre_names'] as List<dynamic>?;
+    final List<String> parsedGenres = [];
+    if (rawGenres != null) {
+      for (final g in rawGenres) {
+        if (g is String && g.isNotEmpty) {
+          parsedGenres.add(g);
+        } else if (g is Map && g['name'] != null) {
+          parsedGenres.add(g['name'].toString());
+        }
+      }
+    }
+
+    final rawCategories = json['categories'] as List<dynamic>?;
+    final List<String> parsedCategories = [];
+    if (rawCategories != null) {
+      for (final c in rawCategories) {
+        if (c is String && c.isNotEmpty) {
+          parsedCategories.add(c);
+        } else if (c is Map && c['label'] != null) {
+          parsedCategories.add(c['label'].toString());
+        } else if (c is Map && c['name'] != null) {
+          parsedCategories.add(c['name'].toString());
+        }
+      }
+    }
+
+    final String parsedTranslator;
+    final rawTranslator = json['translator'];
+    if (rawTranslator is Map && rawTranslator['name'] != null) {
+      parsedTranslator = rawTranslator['name'].toString();
+    } else if (json['translator_name'] != null) {
+      parsedTranslator = json['translator_name'].toString();
+    } else if (rawTranslator is String && rawTranslator.isNotEmpty) {
+      parsedTranslator = rawTranslator;
+    } else {
+      parsedTranslator = 'Algaita';
+    }
+
+    const fallbackImg = 'https://i.ytimg.com/vi/-3mNBIBAack/hqdefault.jpg';
+    final rawPoster = (json['poster_url'] ?? json['posterUrl'])?.toString();
+    final rawBackdrop = (json['backdrop_url'] ?? json['backdropUrl'])?.toString();
+
+    final posterUrl = (rawPoster != null && rawPoster.trim().isNotEmpty) ? rawPoster.trim() : fallbackImg;
+    final backdropUrl = (rawBackdrop != null && rawBackdrop.trim().isNotEmpty) ? rawBackdrop.trim() : posterUrl;
+
     return Movie(
       id: json['id']?.toString() ?? '',
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-      posterUrl: json['poster_url'] ?? json['posterUrl'] ?? '',
-      backdropUrl: json['backdrop_url'] ?? json['backdropUrl'] ?? '',
-      videoUrl: json['video_url'] ?? json['videoUrl'] ?? '',
-      releaseYear: json['release_year'] ?? json['releaseYear'] ?? 2026,
-      durationMinutes:
-          json['duration_minutes'] ?? json['durationMinutes'] ?? 0,
-      genres: List<String>.from(json['genres'] ?? const []),
-      categories: List<String>.from(json['categories'] ?? const []),
-      translator: json['translator'] ?? 'Algaita',
-      originalTitle: json['original_title'] ??
-          json['originalTitle'] ??
+      title: json['title']?.toString() ?? 'INDIYAFLIX Film',
+      description: json['description']?.toString() ?? 'Indian-Hausa cinema release.',
+      posterUrl: posterUrl,
+      backdropUrl: backdropUrl,
+      videoUrl: (json['video_url'] ?? json['videoUrl'])?.toString() ?? '',
+      releaseYear: (json['release_year'] is int)
+          ? json['release_year'] as int
+          : (int.tryParse(json['release_year']?.toString() ?? '') ?? 2026),
+      durationMinutes: (json['duration_minutes'] is int)
+          ? json['duration_minutes'] as int
+          : (int.tryParse(json['duration_minutes']?.toString() ?? '') ?? 90),
+      genres: parsedGenres,
+      categories: parsedCategories,
+      translator: parsedTranslator,
+      originalTitle: json['original_title']?.toString() ??
+          json['originalTitle']?.toString() ??
           'Indian Cinema • Fassarar Hausa',
-      isPremium: json['is_premium'] ?? json['isPremium'] ?? false,
-      language: json['language'] ?? 'Hausa Dubbed (Indian)',
-      subtitles: List<String>.from(json['subtitles'] ?? const ['Hausa', 'English']),
+      isPremium: json['is_premium'] == true || json['subscribe_type'] == 'premium',
+      language: json['language']?.toString() ?? 'Hausa Dubbed (Indian)',
+      subtitles: json['subtitles'] is List
+          ? List<String>.from(json['subtitles'])
+          : const ['Hausa', 'English'],
       maturityRating:
-          json['maturity_rating'] ?? json['maturityRating'] ?? '16+',
-      qualityOptions: List<String>.from(
-          json['quality_options'] ?? json['qualityOptions'] ?? const ['720p', '1080p']),
+          json['maturity_rating']?.toString() ?? json['maturityRating']?.toString() ?? '16+',
+      qualityOptions: json['quality_options'] is List
+          ? List<String>.from(json['quality_options'])
+          : const ['360p', '720p HD', '1080p Full HD'],
       accentColors: colorsList,
       fileSizeLabel:
-          json['file_size_label'] ?? json['fileSizeLabel'] ?? '1.1 GB',
-      viewsCount: json['views_count'] ?? json['viewsCount'] ?? 0,
-      isFeatured: json['is_featured'] ?? json['isFeatured'] ?? false,
-      isTrending: json['is_trending'] ?? json['isTrending'] ?? false,
-      isPopular: json['is_popular'] ?? json['isPopular'] ?? false,
-      isRecentlyAdded:
-          json['is_recently_added'] ?? json['isRecentlyAdded'] ?? false,
-      isRecommended:
-          json['is_recommended'] ?? json['isRecommended'] ?? false,
-      isNewRelease:
-          json['is_new_release'] ?? json['isNewRelease'] ?? false,
-      trailerDurationSeconds: json['trailer_duration_seconds'] ??
-          json['trailerDurationSeconds'] ??
-          120,
+          json['file_size_label']?.toString() ?? json['fileSizeLabel']?.toString() ?? '1.1 GB',
+      viewsCount: (json['views_count'] is int)
+          ? json['views_count'] as int
+          : (int.tryParse(json['views_count']?.toString() ?? '') ?? 0),
+      isFeatured: json['is_featured'] == true,
+      isTrending: json['is_trending'] == true,
+      isPopular: json['is_popular'] == true,
+      isRecentlyAdded: json['is_recently_added'] == true,
+      isRecommended: json['is_recommended'] == true,
+      isNewRelease: json['is_new_release'] == true,
+      trailerDurationSeconds: (json['trailer_duration_seconds'] is int)
+          ? json['trailer_duration_seconds'] as int
+          : 120,
       episodes: parsedEpisodes,
     );
   }

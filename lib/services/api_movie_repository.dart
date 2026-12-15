@@ -59,6 +59,20 @@ class ApiMovieRepository implements MovieRepository {
               .map((item) =>
                   Movie.fromJson(Map<String, dynamic>.from(item as Map)))
               .toList();
+        } else if (key == 'sections' && value is List) {
+          for (final section in value) {
+            if (section is Map) {
+              final cat = section['category'];
+              final label = cat is Map && cat['label'] != null
+                  ? cat['label'].toString()
+                  : (section['label']?.toString() ?? 'Collection');
+              final moviesList = section['movies'] as List<dynamic>? ?? const [];
+              collections[label] = moviesList
+                  .map((item) =>
+                      Movie.fromJson(Map<String, dynamic>.from(item as Map)))
+                  .toList();
+            }
+          }
         }
       });
       return collections;

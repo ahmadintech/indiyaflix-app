@@ -148,6 +148,21 @@ class StorageService {
     } catch (_) {}
   }
 
+  /// Retrieves cached watch history items from device storage.
+  List<WatchHistoryItem>? getCachedWatchHistory() {
+    try {
+      final jsonStr = _prefs.getString(_kCachedWatchHistoryJson);
+      if (jsonStr == null || jsonStr.isEmpty) return null;
+      final List<dynamic> jsonList = jsonDecode(jsonStr);
+      return jsonList
+          .map((item) =>
+              WatchHistoryItem.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Saves local video file path in persistent device registry database.
   Future<void> saveLocalFilePath(String movieId, String path) async {
     try {

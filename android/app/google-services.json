@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "880957950588",
+    "project_id": "indiyaflix",
+    "storage_bucket": "indiyaflix.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880957950588:android:3fc6f6c5435777ac8dd7f9",
+        "android_client_info": {
+          "package_name": "com.indiyaflix.indiyaflix"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "880957950588-gjvq66r2vbavvlt8nlqleml4absladcg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDd5cMIMNNd1MewgBw2GmcOAWhLRK3fGj8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "880957950588-gjvq66r2vbavvlt8nlqleml4absladcg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

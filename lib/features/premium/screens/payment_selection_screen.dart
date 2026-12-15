@@ -156,7 +156,6 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
       );
     }
   }
-  }
 
   Future<bool?> _openCardWebViewModal(
     BuildContext context,

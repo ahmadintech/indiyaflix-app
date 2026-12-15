@@ -14,6 +14,7 @@ import '../../../providers/ad_provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/notification_provider.dart';
 import '../../../providers/subscription_provider.dart';
+import '../../../services/api_client.dart';
 import '../../../services/payment_service.dart';
 
 /// Streamlined payment selection screen supporting 2 Zainpay methods:
@@ -45,10 +46,18 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
   }
 
   Future<void> _proceedToPayment() async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isAuthenticated) {
+      final signedIn = await context.push<bool>(
+        '/login',
+        extra: 'Sign in to your account to complete subscription checkout.',
+      );
+      if (signedIn != true) return;
+    }
+
     setState(() => _isProcessing = true);
     final subProvider = context.read<SubscriptionProvider>();
     final adProvider = context.read<AdProvider>();
-    final auth = context.read<AuthProvider>();
     final notifications = context.read<NotificationProvider>();
     final gateway = subProvider.paymentService;
 
@@ -133,21 +142,20 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
         );
       }
     } catch (e) {
-      // Fallback checkout processing if API server is offline
       setState(() => _isProcessing = false);
-      final receipt = await subProvider.checkoutPlan(
-        plan: widget.plan,
-        method: _selectedMethod,
-        customerPhone: customerPhone,
-        customerName: customerName,
-      );
       if (!mounted) return;
-      if (receipt.status == PaymentStatus.succeeded) {
-        await subProvider.refreshSubscriptionStatus();
-        await adProvider.loadCampaigns();
-      }
-      context.pushReplacement('/payment-confirmation', extra: receipt);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiException
+                ? e.message
+                : 'Unable to initialize Zainpay checkout. Please try again.',
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
+  }
   }
 
   Future<bool?> _openCardWebViewModal(

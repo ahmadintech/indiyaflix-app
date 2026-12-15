@@ -105,12 +105,22 @@ class ApiAuthService implements AuthService {
     String email = '',
     required String password,
   }) async {
-    final cleanLocal = localPhone.replaceAll(RegExp(r'[^0-9]'), '');
-    final trimmedLocal =
-        cleanLocal.startsWith('0') && cleanLocal.length > 8
-            ? cleanLocal.substring(1)
-            : cleanLocal;
-    final fullPhone = '${country.dialCode} $trimmedLocal';
+    var cleanLocal = localPhone.replaceAll(RegExp(r'[^0-9]'), '');
+    final dialDigits = country.dialCode.replaceAll(RegExp(r'[^0-9]'), ''); // e.g. "234"
+
+    if (cleanLocal.startsWith(dialDigits)) {
+      cleanLocal = cleanLocal.substring(dialDigits.length);
+    } else if (cleanLocal.startsWith('2334')) {
+      cleanLocal = cleanLocal.substring(4);
+    } else if (cleanLocal.startsWith('234')) {
+      cleanLocal = cleanLocal.substring(3);
+    }
+
+    if (cleanLocal.startsWith('0') && cleanLocal.length > 8) {
+      cleanLocal = cleanLocal.substring(1);
+    }
+
+    final fullPhone = cleanLocal.isNotEmpty ? '${country.dialCode}$cleanLocal' : '';
     final cleanEmail = email.trim().toLowerCase();
     final isoCountry = country.isoCode.toUpperCase(); // e.g. "NG", "GH", "US"
 

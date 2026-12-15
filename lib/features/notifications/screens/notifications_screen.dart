@@ -101,46 +101,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  Future<void> _sendTestPhoneNotification() async {
-    if (_isSendingTest) return;
-    final movies = context.read<MovieProvider>();
-    final provider = context.read<NotificationProvider>();
-    final candidates =
-        movies.newReleases.isNotEmpty ? movies.newReleases : movies.allMovies;
-    if (candidates.isEmpty) return;
-
-    final movie = candidates[_testMovieIndex % candidates.length];
-    _testMovieIndex++;
-
-    setState(() => _isSendingTest = true);
-
-    await LocalNotificationService.instance.showNewMovieReleaseNotification(
-      movie,
-    );
-
-    provider.addNotification(
-      AppNotification(
-        id: 'test_${DateTime.now().millisecondsSinceEpoch}',
-        title: 'New Release: ${movie.title} (${movie.fassararLabel})',
-        body:
-            'Just dropped! Stream "${movie.title}" (${movie.releaseYear}) ${movie.isPremium ? 'in HD with your plan' : 'free right now'} on INDIYAFLIX.',
-        category: NotificationCategory.newRelease,
-        createdAt: DateTime.now(),
-        isRead: false,
-        relatedMovieId: movie.id,
-      ),
-    );
-
-    if (!mounted) return;
-    setState(() => _isSendingTest = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Phone drawer notification sent for "${movie.title}"'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NotificationProvider>();

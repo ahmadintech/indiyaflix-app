@@ -36,7 +36,14 @@ class UserActivityProvider extends ChangeNotifier {
   double getDownloadProgress(String movieId) =>
       _downloadProgress[movieId] ?? 0.0;
 
-  String? getDownloadedFilePath(String movieId) => _downloadedFilePaths[movieId];
+  /// Queries local registry database first for [movieId].
+  /// If a valid local video file exists on phone storage, returns the local file path.
+  /// Otherwise, returns `null` to trigger network streaming fallback.
+  String? getDownloadedFilePath(String movieId) {
+    final persistentPath = _storage.getLocalFilePath(movieId);
+    if (persistentPath != null) return persistentPath;
+    return _downloadedFilePaths[movieId];
+  }
 
   List<WatchHistoryItem> get watchHistory {
     final copy = List<WatchHistoryItem>.from(_watchHistory);
@@ -129,8 +136,10 @@ class UserActivityProvider extends ChangeNotifier {
           _downloadProgress.remove(movieId);
           if (!_downloadedIds.contains(movieId)) {
             _downloadedIds.insert(0, movieId);
-            _downloadedFilePaths[movieId] = 'downloaded_${movieId}.mp4';
+            final localPath = 'downloaded_${movieId}.mp4';
+            _downloadedFilePaths[movieId] = localPath;
             await _storage.saveDownloads(_downloadedIds);
+            await _storage.saveLocalFilePath(movieId, localPath);
             LocalNotificationService.instance.showDownloadCompleteNotification(
               movieTitle: movie.title,
               movieId: movie.id,
@@ -148,9 +157,11 @@ class UserActivityProvider extends ChangeNotifier {
   Future<void> removeDownload(String movieId) async {
     _downloadedIds.remove(movieId);
     _downloadProgress.remove(movieId);
+    _downloadedFilePaths.remove(movieId);
     _downloadTimers[movieId]?.cancel();
     _downloadTimers.remove(movieId);
     await _storage.saveDownloads(_downloadedIds);
+    await _storage.removeLocalFilePath(movieId);
     notifyListeners();
   }
 

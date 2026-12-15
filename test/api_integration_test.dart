@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Automated API Endpoint Diagnostic Test Suite for INDIYAFLIX Laravel 13 REST API.
 void main() {
-  const baseUrl = 'http://127.0.0.1:8000/api/v1';
+  const baseUrl = 'https://indiyaflix.washsectordatahub.org/api/v1';
 
   Future<Map<String, dynamic>?> fetchJson(String path) async {
     final client = HttpClient();

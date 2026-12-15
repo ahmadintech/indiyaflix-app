@@ -2,10 +2,8 @@
 class ApiConstants {
   ApiConstants._();
 
-  /// Base URL configured for physical phone & emulator network connectivity.
-  /// (Use http://192.168.176.137:8000/api/v1 for physical Samsung Galaxy phone,
-  /// or your production server domain e.g. https://api.indiyaflix.com/api/v1)
-  static String baseUrl = 'http://192.168.176.137:8000/api/v1';
+  /// Live Production API Base URL.
+  static String baseUrl = 'https://indiyaflix.washsectordatahub.org/api/v1';
 
   /// Standard Headers
   static const Map<String, String> defaultHeaders = {

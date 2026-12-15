@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/movie.dart';
 import '../models/watch_history_item.dart';
@@ -28,6 +29,7 @@ class StorageService {
   static const String _kCachedCatalogJson = 'indiyaflix_cached_catalog_json';
   static const String _kCachedWatchHistoryJson = 'indiyaflix_cached_watch_history_json';
   static const String _kSanctumToken = 'indiyaflix_sanctum_token';
+  static const String _kLocalFileRegistry = 'indiyaflix_local_file_registry';
 
   bool get isOnboardingCompleted =>
       _prefs.getBool(_kOnboardingCompleted) ?? false;
@@ -146,18 +148,45 @@ class StorageService {
     } catch (_) {}
   }
 
-  /// Retrieves cached watch history items from device storage.
-  List<WatchHistoryItem>? getCachedWatchHistory() {
+  /// Saves local video file path in persistent device registry database.
+  Future<void> saveLocalFilePath(String movieId, String path) async {
     try {
-      final jsonStr = _prefs.getString(_kCachedWatchHistoryJson);
-      if (jsonStr == null || jsonStr.isEmpty) return null;
-      final List<dynamic> jsonList = jsonDecode(jsonStr);
-      return jsonList
-          .map((item) =>
-              WatchHistoryItem.fromJson(Map<String, dynamic>.from(item as Map)))
-          .toList();
+      final registryStr = _prefs.getString(_kLocalFileRegistry) ?? '{}';
+      final Map<String, dynamic> map = jsonDecode(registryStr) as Map<String, dynamic>;
+      map[movieId] = path;
+      await _prefs.setString(_kLocalFileRegistry, jsonEncode(map));
+    } catch (_) {}
+  }
+
+  /// Queries local database first for [movieId].
+  /// If a local video file path exists AND the file is present on phone storage,
+  /// returns the local file path. Otherwise, returns `null` to trigger streaming fallback.
+  String? getLocalFilePath(String movieId) {
+    try {
+      final registryStr = _prefs.getString(_kLocalFileRegistry) ?? '{}';
+      final Map<String, dynamic> map = jsonDecode(registryStr) as Map<String, dynamic>;
+      final path = map[movieId]?.toString();
+      if (path != null && path.isNotEmpty) {
+        if (File(path).existsSync()) {
+          return path;
+        } else {
+          // File was deleted from phone storage — purge stale registry entry
+          removeLocalFilePath(movieId);
+        }
+      }
+      return null;
     } catch (_) {
       return null;
     }
+  }
+
+  /// Removes local video file record from registry.
+  Future<void> removeLocalFilePath(String movieId) async {
+    try {
+      final registryStr = _prefs.getString(_kLocalFileRegistry) ?? '{}';
+      final Map<String, dynamic> map = jsonDecode(registryStr) as Map<String, dynamic>;
+      map.remove(movieId);
+      await _prefs.setString(_kLocalFileRegistry, jsonEncode(map));
+    } catch (_) {}
   }
 }

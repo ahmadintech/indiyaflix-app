@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/country_dial_code.dart';
 import '../models/user_profile.dart';
+import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 
@@ -71,8 +72,8 @@ class AuthProvider extends ChangeNotifier {
       );
       _setLoading(false);
       return true;
-    } catch (_) {
-      _errorMessage = 'Invalid credentials. Please check and try again.';
+    } catch (e) {
+      _errorMessage = _parseExceptionMessage(e, fallback: 'Invalid credentials. Please check and try again.');
       _setLoading(false);
       return false;
     }
@@ -105,8 +106,8 @@ class AuthProvider extends ChangeNotifier {
       );
       _setLoading(false);
       return true;
-    } catch (_) {
-      _errorMessage = 'Could not create account. Please retry.';
+    } catch (e) {
+      _errorMessage = _parseExceptionMessage(e, fallback: 'Could not create account. Please retry.');
       _setLoading(false);
       return false;
     }
@@ -133,8 +134,8 @@ class AuthProvider extends ChangeNotifier {
       );
       _setLoading(false);
       return true;
-    } catch (_) {
-      _errorMessage = 'Google Authentication failed. Please try again.';
+    } catch (e) {
+      _errorMessage = _parseExceptionMessage(e, fallback: 'Google Authentication failed. Please try again.');
       _setLoading(false);
       return false;
     }
@@ -179,6 +180,22 @@ class AuthProvider extends ChangeNotifier {
     _currentUser = null;
     await storage.clearSession();
     notifyListeners();
+  }
+
+  String _parseExceptionMessage(Object error, {required String fallback}) {
+    if (error is ApiException) {
+      if (error.errors != null && error.errors!.isNotEmpty) {
+        final firstKey = error.errors!.keys.first;
+        final firstVal = error.errors![firstKey];
+        if (firstVal is List && firstVal.isNotEmpty) {
+          return '${firstVal.first}';
+        } else if (firstVal is String) {
+          return firstVal;
+        }
+      }
+      if (error.message.isNotEmpty) return error.message;
+    }
+    return fallback;
   }
 
   void _setLoading(bool value) {

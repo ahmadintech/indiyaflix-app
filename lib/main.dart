@@ -18,6 +18,7 @@ Future<void> main() async {
   );
 
   await LocalNotificationService.instance.init();
+  await LocalNotificationService.instance.requestPermission();
 
   final prefs = await SharedPreferences.getInstance();
   final storageService = StorageService(prefs);

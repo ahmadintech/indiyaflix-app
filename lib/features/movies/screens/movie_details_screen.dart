@@ -22,6 +22,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/movie_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/user_activity_provider.dart';
+import '../../../services/storage_service.dart';
 
 /// YouTube-inspired Movie & Series Details screen that starts playing the content immediately
 /// at the top with full playback controls, Share & Copy Link actions, expandable metadata panel,
@@ -237,7 +238,16 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       _videoController = null;
 
       final activity = context.read<UserActivityProvider>();
+      final storage = context.read<StorageService>();
+      final token = storage.sanctumToken;
       final localPath = activity.getDownloadedFilePath(movie.id);
+
+      final Map<String, String> headers = {
+        'User-Agent':
+            'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+        'Accept-Encoding': 'identity',
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      };
 
       VideoPlayerController controller;
       if (localPath != null && File(localPath).existsSync()) {
@@ -245,11 +255,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       } else {
         controller = VideoPlayerController.networkUrl(
           Uri.parse(targetUrl),
-          httpHeaders: const {
-            'User-Agent':
-                'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-            'Accept-Encoding': 'identity',
-          },
+          httpHeaders: headers,
         );
       }
 
@@ -263,11 +269,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         if (targetUrl != fallbackUrl) {
           final fallbackController = VideoPlayerController.networkUrl(
             Uri.parse(fallbackUrl),
-            httpHeaders: const {
-              'User-Agent':
-                  'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-              'Accept-Encoding': 'identity',
-            },
+            httpHeaders: headers,
           );
           _videoController = fallbackController;
           await fallbackController.initialize();

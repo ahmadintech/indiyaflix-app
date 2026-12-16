@@ -18,6 +18,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/movie_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/user_activity_provider.dart';
+import '../../../services/storage_service.dart';
 
 /// Full-featured INDIYAFLIX in-app video streaming player supporting direct MP4/HLS streams,
 /// embedded YouTube Indian-Hausa films, and Series Playlist Episode selection with interactive modal bottom sheets.
@@ -231,7 +232,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       _controller = null;
 
       final activity = context.read<UserActivityProvider>();
+      final storage = context.read<StorageService>();
+      final token = storage.sanctumToken;
       final localPath = activity.getDownloadedFilePath(movie.id);
+
+      final Map<String, String> headers = {
+        'User-Agent':
+            'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+        'Accept-Encoding': 'identity',
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      };
 
       VideoPlayerController controller;
       if (localPath != null && File(localPath).existsSync()) {
@@ -239,11 +249,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       } else {
         controller = VideoPlayerController.networkUrl(
           Uri.parse(videoUrl),
-          httpHeaders: const {
-            'User-Agent':
-                'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-            'Accept-Encoding': 'identity',
-          },
+          httpHeaders: headers,
         );
       }
 
@@ -257,11 +263,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         if (videoUrl != fallbackUrl) {
           final fallbackController = VideoPlayerController.networkUrl(
             Uri.parse(fallbackUrl),
-            httpHeaders: const {
-              'User-Agent':
-                  'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-              'Accept-Encoding': 'identity',
-            },
+            httpHeaders: headers,
           );
           _controller = fallbackController;
           await fallbackController.initialize();

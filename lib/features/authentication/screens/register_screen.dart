@@ -70,8 +70,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
     if (!mounted) return;
     if (ok) {
-      if (context.canPop()) {
-        context.pop(true);
+      if (_selectedCountry.isoCode == 'NG') {
+        context.pushReplacement(
+          '/verify-email',
+          extra: _emailController.text.trim(),
+        );
       } else {
         context.go('/main');
       }

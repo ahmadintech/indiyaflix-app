@@ -31,6 +31,10 @@ abstract class AuthService {
 
   Future<UserProfile?> getMe();
 
+  Future<bool> checkEmailVerificationStatus();
+
+  Future<bool> resendVerificationEmail(String email);
+
   Future<void> logout();
 
   Future<String?> uploadAvatar(File imageFile);
@@ -181,6 +185,30 @@ class ApiAuthService implements AuthService {
   }
 
   @override
+  Future<bool> checkEmailVerificationStatus() async {
+    try {
+      final response = await apiClient.get(ApiConstants.emailStatus);
+      final data = response['data'] as Map<String, dynamic>?;
+      return data?['email_verified'] == true || data?['verified'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> resendVerificationEmail(String email) async {
+    try {
+      final response = await apiClient.post(
+        ApiConstants.emailResend,
+        body: {'email': email},
+      );
+      return response['success'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
   Future<void> logout() async {
     try {
       await apiClient.post(ApiConstants.logout);
@@ -268,6 +296,12 @@ class MockAuthService implements AuthService {
 
   @override
   Future<UserProfile?> getMe() async => null;
+
+  @override
+  Future<bool> checkEmailVerificationStatus() async => true;
+
+  @override
+  Future<bool> resendVerificationEmail(String email) async => true;
 
   @override
   Future<void> logout() async {}

@@ -129,59 +129,19 @@ class _LoginScreenState extends State<LoginScreen> {
                         const IndiyaflixLogo(size: 24),
                       ],
                     ),
-                    const SizedBox(height: 24),
-
-                    // Context banner when redirected from a gated action
-                    if (widget.reason != null &&
-                        widget.reason!.trim().isNotEmpty) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(13),
-                        margin: const EdgeInsets.only(bottom: 18),
-                        decoration: BoxDecoration(
-                          color:
-                              AppColors.primaryAccent.withValues(alpha: 0.08),
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusMd),
-                          border: Border.all(
-                            color:
-                                AppColors.primaryAccent.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.lock_open_rounded,
-                              color: AppColors.primaryAccent,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                widget.reason!,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurface,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-
+                    const SizedBox(height: 18),
                     Text(
                       'Welcome Back',
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontSize: 28,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
-                      'Sign in to your INDIYAFLIX account to watch Premium films and manage your subscription.',
+                      'Sign in to your account',
                       style: theme.textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
 
                     // Main Auth Card
                     Container(

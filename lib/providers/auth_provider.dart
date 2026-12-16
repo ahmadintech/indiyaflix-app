@@ -176,6 +176,14 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> checkEmailVerificationStatus() async {
+    return await authService.checkEmailVerificationStatus();
+  }
+
+  Future<bool> resendVerificationEmail(String email) async {
+    return await authService.resendVerificationEmail(email);
+  }
+
   Future<void> logout() async {
     _currentUser = null;
     await storage.clearSession();

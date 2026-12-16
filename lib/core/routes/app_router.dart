@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/authentication/screens/email_verification_screen.dart';
 import '../../features/authentication/screens/login_screen.dart';
 import '../../features/authentication/screens/register_screen.dart';
 import '../../features/authentication/screens/welcome_screen.dart';
@@ -59,6 +60,13 @@ class AppRouter {
               pageBuilder: (ctx, state) => _slidePage(
                 state,
                 RegisterScreen(reason: state.extra as String?),
+              ),
+            ),
+            GoRoute(
+              path: '/verify-email',
+              pageBuilder: (ctx, state) => _slidePage(
+                state,
+                EmailVerificationScreen(userEmail: state.extra as String?),
               ),
             ),
             GoRoute(

@@ -47,9 +47,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Scaffold(
       body: LightPatternBackground(
         child: SafeArea(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
+          child: RefreshIndicator(
+            color: AppColors.primaryAccent,
+            onRefresh: movieProvider.refreshCatalog,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              slivers: [
               // Light Catchy Header & Search Launcher
               SliverToBoxAdapter(
                 child: Padding(

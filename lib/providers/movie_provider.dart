@@ -89,8 +89,14 @@ class MovieProvider extends ChangeNotifier {
   }
 
   List<Movie> get newReleases {
-    final list = _movies.where((m) => m.isNewRelease || m.isRecentlyAdded).toList(growable: false);
-    return list.isNotEmpty ? list : _movies;
+    final list = List<Movie>.from(_movies);
+    list.sort((a, b) {
+      final aId = int.tryParse(a.id) ?? 0;
+      final bId = int.tryParse(b.id) ?? 0;
+      if (aId > 0 && bId > 0) return bId.compareTo(aId);
+      return b.releaseYear.compareTo(a.releaseYear);
+    });
+    return list;
   }
 
   List<Movie> get trendingNow {

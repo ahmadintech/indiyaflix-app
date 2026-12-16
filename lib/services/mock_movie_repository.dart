@@ -24,18 +24,17 @@ abstract class MovieRepository {
   Future<List<Movie>> fetchAllMovies();
 }
 
-/// Curated Indian-Hausa (Fassarar Hausa) dubbed movie catalog featuring
-/// top Hausa dubbing studios: Algaita, Sultan, Mega, Yusuf Zamani, and Fikira.
+/// Curated Indian-Hausa (Fassarar Hausa) dubbed movie catalog.
 class MockMovieRepository implements MovieRepository {
   @override
   Future<List<Movie>> fetchAllMovies() async {
-    await Future<void>.delayed(const Duration(milliseconds: 220));
-    return _catalog;
+    return const [];
   }
 
-  static List<Movie> get syncCatalog => _catalog;
+  static List<Movie> get syncCatalog => const [];
 
-  static const List<Movie> _catalog = [
+  static const List<Movie> _catalog = [];
+}
     Movie(
       id: 'm1',
       title: 'Dan Tawaye',

@@ -255,12 +255,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         }
       }
 
+      final isHls = targetStreamUrl.contains('.m3u8') || targetStreamUrl.contains('/hls/');
+
       VideoPlayerController controller;
       if (localPath != null && File(localPath).existsSync()) {
         controller = VideoPlayerController.file(File(localPath));
       } else {
         controller = VideoPlayerController.networkUrl(
           Uri.parse(targetStreamUrl),
+          formatHint: isHls ? VideoFormat.hls : null,
           httpHeaders: headers,
         );
       }

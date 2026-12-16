@@ -261,12 +261,15 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         }
       }
 
+      final isHls = resolvedUrl.contains('.m3u8') || resolvedUrl.contains('/hls/');
+
       VideoPlayerController controller;
       if (localPath != null && File(localPath).existsSync()) {
         controller = VideoPlayerController.file(File(localPath));
       } else {
         controller = VideoPlayerController.networkUrl(
           Uri.parse(resolvedUrl),
+          formatHint: isHls ? VideoFormat.hls : null,
           httpHeaders: headers,
         );
       }

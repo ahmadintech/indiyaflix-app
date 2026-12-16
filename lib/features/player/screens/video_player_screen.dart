@@ -10,6 +10,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/video_player_helper.dart';
 import '../../../core/widgets/movie_image.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../models/movie.dart';
@@ -236,52 +237,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
       final activity = context.read<UserActivityProvider>();
       final storage = context.read<StorageService>();
-      final token = storage.sanctumToken;
+      final apiClient = ApiClient(storage: storage);
       final localPath = activity.getDownloadedFilePath(movie.id);
 
-      final Map<String, String> headers = {
-        'User-Agent':
-            'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-        'X-Device-Id': storage.deviceId,
-        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-      };
-
-      String targetStreamUrl = videoUrl;
-      if (videoUrl.contains('/stream/') || videoUrl.endsWith('/stream')) {
-        final streamService = StreamService(apiClient: context.read<ApiClient>());
-        final authData = await streamService.authorizeStream(movie.id);
-        if (authData != null && authData['stream_url'] != null) {
-          targetStreamUrl = authData['stream_url'].toString();
-        }
-      }
-
-      final isHls = targetStreamUrl.contains('.m3u8') || targetStreamUrl.contains('/hls/');
-
-      VideoPlayerController controller;
-      if (localPath != null && File(localPath).existsSync()) {
-        controller = VideoPlayerController.file(File(localPath));
-      } else {
-        controller = VideoPlayerController.networkUrl(
-          Uri.parse(targetStreamUrl),
-          formatHint: isHls ? VideoFormat.hls : null,
-          httpHeaders: headers,
-        );
-      }
-
-      _controller = controller;
-
-      try {
-        await controller.initialize();
-      } catch (e) {
-        debugPrint('Video Player Initialization Error: $e');
-        if (mounted) {
-          setState(() {
-            _isInitializing = false;
-            _errorMessage = 'Player Error: $e';
-          });
-        }
-        return;
-      }
+      _controller = await VideoPlayerHelper.initializeController(
+        movieId: movie.id,
+        rawVideoUrl: videoUrl,
+        storage: storage,
+        apiClient: apiClient,
+        localFilePath: localPath,
+      );
 
       if (mounted) {
         final saved =

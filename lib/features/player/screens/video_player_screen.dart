@@ -775,52 +775,39 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                         if (_errorMessage != null)
                           Container(
                             color: Colors.black87,
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.wifi_off_rounded,
-                                  color: AppColors.primaryAccent,
-                                  size: 36,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _errorMessage!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
+                            padding: const EdgeInsets.all(16),
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.wifi_off_rounded,
+                                    color: AppColors.primaryAccent,
+                                    size: 36,
                                   ),
-                                ),
-                                const SizedBox(height: 12),
-                                ElevatedButton.icon(
-                                  onPressed: _setupPlayer,
-                                  style: ElevatedButton.styleFrom(
-                                    minimumSize: const Size(140, 40),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _errorMessage!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                    ),
                                   ),
-                                  icon: const Icon(
-                                    Icons.refresh_rounded,
-                                    size: 18,
+                                  const SizedBox(height: 12),
+                                  ElevatedButton.icon(
+                                    onPressed: _setupPlayer,
+                                    style: ElevatedButton.styleFrom(
+                                      minimumSize: const Size(140, 40),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.refresh_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Retry Stream'),
                                   ),
-                                  label: const Text('Retry Stream'),
-                                ),
-                                const SizedBox(height: 8),
-                                ElevatedButton.icon(
-                                  onPressed: () {
-                                    final url = _currentEpisode?.videoUrl ?? _movie?.videoUrl ?? '';
-                                    if (url.isNotEmpty) {
-                                      NativeBridgeService.instance.playNativeVideo(url);
-                                    }
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    minimumSize: const Size(200, 38),
-                                    backgroundColor: AppColors.success,
-                                  ),
-                                  icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
-                                  label: const Text('Play in Native Player'),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
 

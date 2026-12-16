@@ -995,46 +995,33 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
             if (_playerError != null)
               Container(
                 color: Colors.black87,
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.wifi_off_rounded,
-                      color: AppColors.primaryAccent,
-                      size: 36,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _playerError!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: () => _initPlaybackIfAllowed(),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(140, 40),
+                padding: const EdgeInsets.all(16),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.wifi_off_rounded,
+                        color: AppColors.primaryAccent,
+                        size: 36,
                       ),
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Retry Stream'),
-                    ),
-                    const SizedBox(height: 8),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        final url = _selectedEpisode?.videoUrl ?? _activeMovie?.videoUrl ?? '';
-                        if (url.isNotEmpty) {
-                          NativeBridgeService.instance.playNativeVideo(url);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(200, 38),
-                        backgroundColor: AppColors.success,
+                      const SizedBox(height: 8),
+                      Text(
+                        _playerError!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
                       ),
-                      icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
-                      label: const Text('Play in Native Player'),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
+                        onPressed: () => _initPlaybackIfAllowed(),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(140, 40),
+                        ),
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Retry Stream'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 

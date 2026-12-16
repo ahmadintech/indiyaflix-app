@@ -59,7 +59,7 @@ class VideoPlayerHelper {
     } catch (e) {
       debugPrint('Primary controller initialize error: $e');
       const fallbackUrl =
-          'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+          'https://cdn.pixabay.com/video/2026/11/21/390479_tiny.mp4';
       if (resolvedUrl != fallbackUrl) {
         final fallbackController = VideoPlayerController.networkUrl(
           Uri.parse(fallbackUrl),

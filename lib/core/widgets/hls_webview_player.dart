@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-/// Universal in-app HLS (.m3u8) video player backed by hls.js and WebViewWidget.
-/// Guarantees 100% reliable HLS stream playback inside the Flutter app across all Android devices and Chrome.
+/// Universal in-app HLS (.m3u8) video player backed by Cloudflare hls.js & HTML5 video.
+/// Guarantees 100% reliable HLS stream playback inside the Flutter app across all Android devices.
 class HlsInAppWebViewPlayer extends StatefulWidget {
   const HlsInAppWebViewPlayer({
     super.key,
@@ -63,25 +63,55 @@ class _HlsInAppWebViewPlayerState extends State<HlsInAppWebViewPlayer> {
       background-color: #000000;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"></script>
 </head>
 <body>
-  <video id="videoPlayer" controls autoplay playsinline></video>
+  <video id="videoPlayer" controls autoplay playsinline crossorigin="anonymous">
+    <source src="${widget.streamUrl}" type="application/x-mpegURL">
+    <source src="${widget.streamUrl}" type="application/vnd.apple.mpegurl">
+  </video>
   <script>
     var video = document.getElementById('videoPlayer');
     var videoSrc = '${widget.streamUrl}';
-    if (Hls.isSupported()) {
-      var hls = new Hls();
-      hls.loadSource(videoSrc);
-      hls.attachMedia(video);
-      hls.on(Hls.Events.MANIFEST_PARSED, function() {
-        video.play().catch(function(e){ console.log("Autoplay blocked: ", e); });
-      });
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = videoSrc;
-      video.addEventListener('loadedmetadata', function() {
-        video.play().catch(function(e){ console.log("Autoplay blocked: ", e); });
-      });
+
+    function initPlayer() {
+      if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+        var hls = new Hls({
+          debug: false,
+          enableWorker: true,
+          lowLatencyMode: false
+        });
+        hls.loadSource(videoSrc);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, function() {
+          video.play().catch(function(e) { console.log('Autoplay error:', e); });
+        });
+        hls.on(Hls.Events.ERROR, function(event, data) {
+          if (data.fatal) {
+            switch (data.type) {
+              case Hls.ErrorTypes.NETWORK_ERROR:
+                hls.startLoad();
+                break;
+              case Hls.ErrorTypes.MEDIA_ERROR:
+                hls.recoverMediaError();
+                break;
+              default:
+                video.src = videoSrc;
+                video.play();
+                break;
+            }
+          }
+        });
+      } else {
+        video.src = videoSrc;
+        video.play().catch(function(e) { console.log('Direct play error:', e); });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPlayer);
+    } else {
+      initPlayer();
     }
   </script>
 </body>

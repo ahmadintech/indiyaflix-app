@@ -22,7 +22,9 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/movie_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/user_activity_provider.dart';
+import '../../../services/api_client.dart';
 import '../../../services/storage_service.dart';
+import '../../../services/stream_service.dart';
 
 /// YouTube-inspired Movie & Series Details screen that starts playing the content immediately
 /// at the top with full playback controls, Share & Copy Link actions, expandable metadata panel,
@@ -250,12 +252,21 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       };
 
+      String resolvedUrl = targetUrl;
+      if (targetUrl.contains('/stream/') || targetUrl.endsWith('/stream')) {
+        final streamService = StreamService(apiClient: context.read<ApiClient>());
+        final authData = await streamService.authorizeStream(movie.id);
+        if (authData != null && authData['stream_url'] != null) {
+          resolvedUrl = authData['stream_url'].toString();
+        }
+      }
+
       VideoPlayerController controller;
       if (localPath != null && File(localPath).existsSync()) {
         controller = VideoPlayerController.file(File(localPath));
       } else {
         controller = VideoPlayerController.networkUrl(
-          Uri.parse(targetUrl),
+          Uri.parse(resolvedUrl),
           httpHeaders: headers,
         );
       }
@@ -267,7 +278,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       } catch (_) {
         const fallbackUrl =
             'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
-        if (targetUrl != fallbackUrl) {
+        if (resolvedUrl != fallbackUrl) {
           final fallbackController = VideoPlayerController.networkUrl(
             Uri.parse(fallbackUrl),
             httpHeaders: headers,

@@ -18,7 +18,9 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/movie_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/user_activity_provider.dart';
+import '../../../services/api_client.dart';
 import '../../../services/storage_service.dart';
+import '../../../services/stream_service.dart';
 
 /// Full-featured INDIYAFLIX in-app video streaming player supporting direct MP4/HLS streams,
 /// embedded YouTube Indian-Hausa films, and Series Playlist Episode selection with interactive modal bottom sheets.
@@ -244,12 +246,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       };
 
+      String targetStreamUrl = videoUrl;
+      if (videoUrl.contains('/stream/') || videoUrl.endsWith('/stream')) {
+        final streamService = StreamService(apiClient: context.read<ApiClient>());
+        final authData = await streamService.authorizeStream(movie.id);
+        if (authData != null && authData['stream_url'] != null) {
+          targetStreamUrl = authData['stream_url'].toString();
+        }
+      }
+
       VideoPlayerController controller;
       if (localPath != null && File(localPath).existsSync()) {
         controller = VideoPlayerController.file(File(localPath));
       } else {
         controller = VideoPlayerController.networkUrl(
-          Uri.parse(videoUrl),
+          Uri.parse(targetStreamUrl),
           httpHeaders: headers,
         );
       }
@@ -261,7 +272,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       } catch (_) {
         const fallbackUrl =
             'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
-        if (videoUrl != fallbackUrl) {
+        if (targetStreamUrl != fallbackUrl) {
           final fallbackController = VideoPlayerController.networkUrl(
             Uri.parse(fallbackUrl),
             httpHeaders: headers,

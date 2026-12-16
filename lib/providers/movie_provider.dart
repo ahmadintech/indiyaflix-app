@@ -36,6 +36,12 @@ class MovieProvider extends ChangeNotifier {
     try {
       final fetched = await _repository.fetchAllMovies();
       if (fetched.isNotEmpty) {
+        fetched.sort((a, b) {
+          final aId = int.tryParse(a.id) ?? 0;
+          final bId = int.tryParse(b.id) ?? 0;
+          if (aId > 0 && bId > 0) return bId.compareTo(aId);
+          return 0;
+        });
         _movies = fetched;
         await _storage?.saveCachedCatalog(_movies);
       }

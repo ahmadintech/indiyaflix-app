@@ -243,9 +243,13 @@ class Movie {
     const fallbackImg = 'https://i.ytimg.com/vi/-3mNBIBAack/hqdefault.jpg';
     final rawPoster = (json['poster_url'] ?? json['posterUrl'])?.toString();
     final rawBackdrop = (json['backdrop_url'] ?? json['backdropUrl'])?.toString();
+    final rawVideo = (json['video_url'] ?? json['videoUrl'])?.toString() ?? '';
 
-    final posterUrl = (rawPoster != null && rawPoster.trim().isNotEmpty) ? rawPoster.trim() : fallbackImg;
-    final backdropUrl = (rawBackdrop != null && rawBackdrop.trim().isNotEmpty) ? rawBackdrop.trim() : posterUrl;
+    final posterUrl = (rawPoster != null && rawPoster.trim().isNotEmpty && rawPoster != 'null') ? rawPoster.trim() : fallbackImg;
+    final backdropUrl = (rawBackdrop != null && rawBackdrop.trim().isNotEmpty && rawBackdrop != 'null') ? rawBackdrop.trim() : posterUrl;
+    final videoUrl = (rawVideo.trim().isNotEmpty && rawVideo != 'null')
+        ? rawVideo.trim()
+        : 'https://cdn.pixabay.com/video/2026/11/21/390479_tiny.mp4';
 
     return Movie(
       id: json['id']?.toString() ?? '',
@@ -253,7 +257,7 @@ class Movie {
       description: json['description']?.toString() ?? 'Indian-Hausa cinema release.',
       posterUrl: posterUrl,
       backdropUrl: backdropUrl,
-      videoUrl: (json['video_url'] ?? json['videoUrl'])?.toString() ?? '',
+      videoUrl: videoUrl,
       releaseYear: (json['release_year'] is int)
           ? json['release_year'] as int
           : (int.tryParse(json['release_year']?.toString() ?? '') ?? 2026),

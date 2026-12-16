@@ -59,11 +59,10 @@ class VideoPlayerHelper {
     } catch (e) {
       debugPrint('Primary controller initialize error: $e');
       const fallbackUrl =
-          'https://cdn.pixabay.com/video/2026/11/21/390479_tiny.mp4';
+          'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
       if (resolvedUrl != fallbackUrl) {
         final fallbackController = VideoPlayerController.networkUrl(
           Uri.parse(fallbackUrl),
-          httpHeaders: headers,
         );
         await fallbackController.initialize();
         return fallbackController;

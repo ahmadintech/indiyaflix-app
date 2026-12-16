@@ -249,7 +249,7 @@ class Movie {
     final backdropUrl = (rawBackdrop != null && rawBackdrop.trim().isNotEmpty && rawBackdrop != 'null') ? rawBackdrop.trim() : posterUrl;
     final videoUrl = (rawVideo.trim().isNotEmpty && rawVideo != 'null')
         ? rawVideo.trim()
-        : 'https://cdn.pixabay.com/video/2026/11/21/390479_tiny.mp4';
+        : 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
 
     return Movie(
       id: json['id']?.toString() ?? '',

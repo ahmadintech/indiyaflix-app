@@ -19,6 +19,7 @@ import '../../../providers/movie_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/user_activity_provider.dart';
 import '../../../services/api_client.dart';
+import '../../../services/native_bridge_service.dart';
 import '../../../services/storage_service.dart';
 import '../../../services/stream_service.dart';
 
@@ -835,6 +836,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                                     size: 18,
                                   ),
                                   label: const Text('Retry Stream'),
+                                ),
+                                const SizedBox(height: 8),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    final url = _currentEpisode?.videoUrl ?? _movie?.videoUrl ?? '';
+                                    if (url.isNotEmpty) {
+                                      NativeBridgeService.instance.playNativeVideo(url);
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    minimumSize: const Size(200, 38),
+                                    backgroundColor: AppColors.success,
+                                  ),
+                                  icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
+                                  label: const Text('Play in Native Player'),
                                 ),
                               ],
                             ),

@@ -88,6 +88,21 @@ class MainActivity: FlutterActivity() {
                         }
                     }.start()
                 }
+                "playNativeVideo" -> {
+                    val url = call.argument<String>("url") ?: ""
+                    if (url.isNotEmpty()) {
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            applicationContext.startActivity(intent)
+                            result.success(true)
+                        } catch (ex: Exception) {
+                            result.error("PLAY_ERROR", ex.message, null)
+                        }
+                    } else {
+                        result.error("INVALID_URL", "Video URL is empty", null)
+                    }
+                }
                 else -> {
                     result.notImplemented()
                 }

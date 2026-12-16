@@ -25,6 +25,13 @@ class NativeBridgeService {
     }
   }
 
+  /// Launches native Android video player activity via Kotlin.
+  Future<void> playNativeVideo(String url) async {
+    try {
+      await _channel.invokeMethod('playNativeVideo', {'url': url});
+    } catch (_) {}
+  }
+
   /// Fetches native Android battery percentage from Kotlin.
   Future<int?> getBatteryLevel() async {
     try {

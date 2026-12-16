@@ -33,6 +33,7 @@ class ApiClient {
 
   Map<String, String> get _headers {
     final headers = Map<String, String>.from(ApiConstants.defaultHeaders);
+    headers['X-Device-Id'] = storage.deviceId;
     final token = storage.sanctumToken;
     if (token != null && token.trim().isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';

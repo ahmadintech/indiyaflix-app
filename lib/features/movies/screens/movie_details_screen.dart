@@ -246,6 +246,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         'User-Agent':
             'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
         'Accept-Encoding': 'identity',
+        'X-Device-Id': storage.deviceId,
         if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       };
 

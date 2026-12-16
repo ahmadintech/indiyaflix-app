@@ -30,6 +30,7 @@ class StorageService {
   static const String _kCachedWatchHistoryJson = 'indiyaflix_cached_watch_history_json';
   static const String _kSanctumToken = 'indiyaflix_sanctum_token';
   static const String _kLocalFileRegistry = 'indiyaflix_local_file_registry';
+  static const String _kDeviceId = 'indiyaflix_device_id';
 
   bool get isOnboardingCompleted =>
       _prefs.getBool(_kOnboardingCompleted) ?? false;
@@ -64,6 +65,15 @@ class StorageService {
   Future<void> clearSession() async {
     await _prefs.setBool(_kIsLoggedIn, false);
     await _prefs.remove(_kSanctumToken);
+  }
+
+  String get deviceId {
+    var id = _prefs.getString(_kDeviceId);
+    if (id == null || id.isEmpty) {
+      id = 'dev_${DateTime.now().millisecondsSinceEpoch}';
+      _prefs.setString(_kDeviceId, id);
+    }
+    return id;
   }
 
   String? get savedUserName => _prefs.getString(_kUserName);

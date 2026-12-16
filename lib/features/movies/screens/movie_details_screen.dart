@@ -276,18 +276,13 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         await controller.initialize();
       } catch (e) {
         debugPrint('Movie Details Video Controller Error: $e');
-        const fallbackUrl =
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
-        if (resolvedUrl != fallbackUrl) {
-          final fallbackController = VideoPlayerController.networkUrl(
-            Uri.parse(fallbackUrl),
-            httpHeaders: headers,
-          );
-          _videoController = fallbackController;
-          await fallbackController.initialize();
-        } else {
-          rethrow;
+        if (mounted) {
+          setState(() {
+            _isInitializing = false;
+            _playerError = 'Player Error: $e';
+          });
         }
+        return;
       }
 
       if (mounted) {

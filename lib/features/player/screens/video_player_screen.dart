@@ -270,18 +270,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         await controller.initialize();
       } catch (e) {
         debugPrint('Video Player Initialization Error: $e');
-        const fallbackUrl =
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
-        if (targetStreamUrl != fallbackUrl) {
-          final fallbackController = VideoPlayerController.networkUrl(
-            Uri.parse(fallbackUrl),
-            httpHeaders: headers,
-          );
-          _controller = fallbackController;
-          await fallbackController.initialize();
-        } else {
-          rethrow;
+        if (mounted) {
+          setState(() {
+            _isInitializing = false;
+            _errorMessage = 'Player Error: $e';
+          });
         }
+        return;
       }
 
       if (mounted) {

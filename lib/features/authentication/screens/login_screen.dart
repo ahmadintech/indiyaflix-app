@@ -9,6 +9,7 @@ import '../../../core/widgets/indiyaflix_logo.dart';
 import '../../../core/widgets/light_pattern_background.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../services/google_auth_service.dart';
 
 /// Standard INDIYAFLIX Sign In screen with Email or Phone Number and Password.
 class LoginScreen extends StatefulWidget {
@@ -85,8 +86,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _googleSignIn() async {
     final auth = context.read<AuthProvider>();
+    final idToken = await GoogleAuthService.getGoogleIdToken();
+    if (idToken == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Google Sign-In cancelled or Client ID configuration required.'),
+          ),
+        );
+      }
+      return;
+    }
+
     final ok = await auth.signInWithGoogle(
-      idToken: 'google_id_token_demo_123',
+      idToken: idToken,
       country: 'NG',
     );
     if (!mounted) return;

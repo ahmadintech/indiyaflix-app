@@ -84,9 +84,10 @@ class _HomeScreenState extends State<HomeScreen> {
       (t) => t.label == _selectedTab,
       orElse: () => _tabs.first,
     );
-    final filteredMovies = _selectedTab == 'All Movies'
-        ? const <Movie>[]
-        : movies.byCollectionTitle(activeTabDef.collectionKey);
+    final rawFiltered = movies.byCollectionTitle(activeTabDef.collectionKey);
+    final filteredMovies = (_selectedTab == 'All Movies' || rawFiltered.isEmpty)
+        ? movies.allMovies
+        : rawFiltered;
 
     final width = MediaQuery.of(context).size.width;
     final gridCols = width >= 900

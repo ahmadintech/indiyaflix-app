@@ -76,24 +76,36 @@ class MovieProvider extends ChangeNotifier {
   List<Movie> get yusufZamaniMovies => byTranslator('Yusuf Zamani');
   List<Movie> get fikiraMovies => byTranslator('Fikira');
 
-  // Hero & Core Home Collections
-  List<Movie> get featuredMovies =>
-      _movies.where((m) => m.isFeatured).toList(growable: false);
+  // Hero & Core Home Collections with smart API fallback
+  List<Movie> get featuredMovies {
+    final list = _movies.where((m) => m.isFeatured).toList(growable: false);
+    return list.isNotEmpty ? list : _movies.take(6).toList();
+  }
 
-  List<Movie> get newReleases =>
-      _movies.where((m) => m.isNewRelease).toList(growable: false);
+  List<Movie> get newReleases {
+    final list = _movies.where((m) => m.isNewRelease || m.isRecentlyAdded).toList(growable: false);
+    return list.isNotEmpty ? list : _movies;
+  }
 
-  List<Movie> get trendingNow =>
-      _movies.where((m) => m.isTrending).toList(growable: false);
+  List<Movie> get trendingNow {
+    final list = _movies.where((m) => m.isTrending || m.isPopular).toList(growable: false);
+    return list.isNotEmpty ? list : _movies;
+  }
 
-  List<Movie> get popularMovies =>
-      _movies.where((m) => m.isPopular).toList(growable: false);
+  List<Movie> get popularMovies {
+    final list = _movies.where((m) => m.isPopular).toList(growable: false);
+    return list.isNotEmpty ? list : _movies;
+  }
 
-  List<Movie> get recentlyAdded =>
-      _movies.where((m) => m.isRecentlyAdded).toList(growable: false);
+  List<Movie> get recentlyAdded {
+    final list = _movies.where((m) => m.isRecentlyAdded).toList(growable: false);
+    return list.isNotEmpty ? list : _movies;
+  }
 
-  List<Movie> get recommendedForYou =>
-      _movies.where((m) => m.isRecommended).toList(growable: false);
+  List<Movie> get recommendedForYou {
+    final list = _movies.where((m) => m.isRecommended).toList(growable: false);
+    return list.isNotEmpty ? list : _movies;
+  }
 
   List<Movie> get actionAndAdventure => _byGenreAny(['Action', 'Adventure']);
   List<Movie> get comedy => _byGenreAny(['Comedy']);
@@ -208,7 +220,9 @@ class MovieProvider extends ChangeNotifier {
       default:
         final studioMatches = byTranslator(title);
         if (studioMatches.isNotEmpty) return studioMatches;
-        return _byGenreAny([title]);
+        final genreMatches = _byGenreAny([title]);
+        if (genreMatches.isNotEmpty) return genreMatches;
+        return _movies;
     }
   }
 

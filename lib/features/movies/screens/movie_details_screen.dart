@@ -12,6 +12,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/video_player_helper.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/hls_webview_player.dart';
 import '../../../core/widgets/light_pattern_background.dart';
 import '../../../core/widgets/movie_card.dart';
 import '../../../core/widgets/movie_image.dart';
@@ -59,6 +60,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   String _selectedSubtitle = 'Off';
   bool _isScrubbing = false;
   double _scrubValue = 0.0;
+  bool _isHlsStream = false;
+  String? _hlsStreamUrl;
 
   bool _showMoreDetails = false;
 
@@ -235,6 +238,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       _isYouTubeMode = false;
       _isInitializing = true;
       _playerError = null;
+      _isHlsStream = false;
+      _hlsStreamUrl = null;
     });
 
     try {
@@ -246,9 +251,29 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       final apiClient = ApiClient(storage: storage);
       final localPath = activity.getDownloadedFilePath(movie.id);
 
+      String resolvedUrl = targetUrl;
+      if (targetUrl.contains('/stream/') || targetUrl.endsWith('/stream')) {
+        final streamService = StreamService(apiClient: apiClient);
+        final authData = await streamService.authorizeStream(movie.id);
+        if (authData != null && authData['stream_url'] != null) {
+          resolvedUrl = authData['stream_url'].toString();
+        }
+      }
+
+      if (resolvedUrl.contains('.m3u8') || resolvedUrl.contains('/hls/')) {
+        if (mounted) {
+          setState(() {
+            _isHlsStream = true;
+            _hlsStreamUrl = resolvedUrl;
+            _isInitializing = false;
+          });
+        }
+        return;
+      }
+
       _videoController = await VideoPlayerHelper.initializeController(
         movieId: movie.id,
-        rawVideoUrl: targetUrl,
+        rawVideoUrl: resolvedUrl,
         storage: storage,
         apiClient: apiClient,
         localFilePath: localPath,
@@ -924,7 +949,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            if (initialized)
+            if (_isHlsStream && _hlsStreamUrl != null)
+              HlsInAppWebViewPlayer(streamUrl: _hlsStreamUrl!)
+            else if (initialized)
               Center(
                 child: AspectRatio(
                   aspectRatio:
